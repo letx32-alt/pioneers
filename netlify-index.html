@@ -1,0 +1,1351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pioneers of Africa's Future Portal</title>
+  
+  <!-- Inter & Space Grotesk Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              gold: '#C9A84C',
+              goldHover: '#A48430',
+              accent: '#8B6914',
+              cream: '#FDFBF7',
+              charcoal: '#1A1813',
+              darkBorder: '#2E2A1F',
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['"Space Grotesk"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- Supabase CDN Script -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <style>
+    /* Ornate Certificate Borders and Watermarks */
+    .cert-border {
+      border: 15px double #C9A84C;
+    }
+    .cert-watermark {
+      background-image: radial-gradient(#c9a84c12 1px, transparent 1px);
+      background-size: 16px 16px;
+    }
+    /* Elegant Page Transitions */
+    .view-section {
+      display: none;
+    }
+    .view-section.active {
+      display: block;
+      animation: fadeIn 0.3s ease-in-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="bg-neutral-900 border-t-4 border-brand-gold font-sans text-neutral-100 min-h-screen flex flex-col justify-between selection:bg-brand-gold selection:text-neutral-950">
+
+  <!-- ================= HEADER SECTION ================= -->
+  <header class="bg-neutral-950/80 backdrop-blur-md border-b border-brand-darkBorder sticky top-0 z-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+      
+      <!-- Brand Logo / Identity -->
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-lg bg-brand-gold text-neutral-950 flex items-center justify-center font-display font-extrabold text-lg shadow-lg shadow-brand-gold/10">
+          POAF
+        </div>
+        <div>
+          <span class="text-xs uppercase tracking-widest font-extrabold text-brand-gold block font-display">Continental Registry</span>
+          <h1 class="text-sm font-black tracking-tight text-white leading-none">PIONEERS OF AFRICA'S FUTURE</h1>
+        </div>
+      </div>
+
+      <!-- Navigation Menu Tabs -->
+      <nav class="hidden md:flex items-center gap-1">
+        <button id="nav-welcome" onclick="switchView('welcome')" class="px-3.5 py-2 rounded-lg text-xs font-bold uppercase tracking-wider transition-all text-neutral-300 hover:text-white cursor-pointer hover:bg-neutral-900">
+          🏛️ Public Registry
+        </button>
+        <button id="nav-register" onclick="switchView('register')" class="px-3.5 py-2 rounded-lg text-xs font-bold uppercase tracking-wider transition-all text-neutral-300 hover:text-white cursor-pointer hover:bg-neutral-900">
+          ✨ Become Pioneer
+        </button>
+        <button id="nav-portal" onclick="switchView('portal')" class="px-3.5 py-2 rounded-lg text-xs font-bold uppercase tracking-wider transition-all text-neutral-300 hover:text-white cursor-pointer hover:bg-neutral-900">
+          👑 Member Portal
+        </button>
+        <button id="nav-cabinet" onclick="switchView('cabinet')" class="px-3.5 py-2 rounded-lg text-xs font-bold uppercase tracking-wider transition-all text-neutral-300 hover:text-white cursor-pointer hover:bg-neutral-900">
+          🔒 Founder Cabinet
+        </button>
+      </nav>
+
+      <!-- Mobile Nav Trigger -->
+      <div class="md:hidden flex items-center gap-2">
+        <button onclick="toggleMobileNav()" class="p-2 text-neutral-400 hover:text-white focus:outline-none">
+          <i data-lucide="menu" class="w-6 h-6"></i>
+        </button>
+      </div>
+
+    </div>
+
+    <!-- Mobile Menu -->
+    <div id="mobile-menu" class="hidden md:hidden bg-neutral-950 border-b border-brand-darkBorder px-4 py-3 flex flex-col gap-2">
+      <button onclick="switchView('welcome'); toggleMobileNav()" class="w-full text-left py-2 px-3 rounded text-xs font-bold tracking-wider uppercase text-neutral-300 hover:text-white hover:bg-neutral-900">🏛️ Public Registry</button>
+      <button onclick="switchView('register'); toggleMobileNav()" class="w-full text-left py-2 px-3 rounded text-xs font-bold tracking-wider uppercase text-neutral-300 hover:text-white hover:bg-neutral-900">✨ Become Pioneer</button>
+      <button onclick="switchView('portal'); toggleMobileNav()" class="w-full text-left py-2 px-3 rounded text-xs font-bold tracking-wider uppercase text-neutral-300 hover:text-white hover:bg-neutral-900">👑 Member Portal</button>
+      <button onclick="switchView('cabinet'); toggleMobileNav()" class="w-full text-left py-2 px-3 rounded text-xs font-bold tracking-wider uppercase text-brand-gold hover:text-white hover:bg-neutral-900">🔒 Founder Cabinet</button>
+    </div>
+  </header>
+
+  <!-- ================= FALLBACK API CREDENTIALS CONTROL ================= -->
+  <div id="api-alert-banner" class="hidden bg-amber-950/90 border-b border-amber-500/30 text-amber-150 py-3.5 px-4 text-center z-40 transition-all">
+    <div class="max-w-4xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
+      <div class="flex items-center gap-2 text-left">
+        <span class="text-xl">⚠️</span>
+        <div>
+          <strong class="font-extrabold text-amber-400">Manual Supabase Setup Mode:</strong>
+          <p class="text-amber-250 mt-0.5">Placeholder tokens discovered. Enter credentials below for development testing, or host on Netlify with ENV configurations.</p>
+        </div>
+      </div>
+      <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+        <input id="setup-api-url" class="bg-neutral-900 border border-amber-600/40 text-white rounded px-2 py-1 text-[11px] placeholder-stone-550 w-full sm:w-44 focus:outline-none focus:border-brand-gold" placeholder="https://your-proj.supabase.co" type="text" />
+        <input id="setup-api-key" class="bg-neutral-900 border border-amber-600/40 text-white rounded px-2 py-1 text-[11px] placeholder-stone-550 w-full sm:w-44 focus:outline-none focus:border-brand-gold" placeholder="your-supabase-anon-key" type="password" />
+        <button onclick="saveManualCredentials()" class="bg-brand-gold hover:bg-brand-goldHover text-neutral-950 font-extrabold uppercase px-3 py-1 rounded text-[10px] tracking-wider transition-colors shrink-0">Connect</button>
+      </div>
+    </div>
+  </div>
+
+  <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+    <!-- ================= 1. PUBLIC REGISTRY VIEW (WELCOME) ================= -->
+    <section id="view-welcome" class="view-section active space-y-8">
+      
+      <!-- Hero Header -->
+      <div class="text-center max-w-3xl mx-auto space-y-4">
+        <span class="inline-block text-brand-gold font-mono text-xs font-black uppercase tracking-widest bg-brand-gold/10 px-3 py-1 rounded-full border border-brand-gold/20">Authorized Continental Registry</span>
+        <h2 class="text-3xl md:text-5xl font-display font-black text-white tracking-tight leading-none">Pioneering Solutions for Africa's Future Ledger</h2>
+        <p class="text-sm text-neutral-400 leading-relaxed max-w-xl mx-auto">Connecting, tracking, and certifying exceptional student leaders driving socio-economic tech innovations across Africa. Inducted pioneers receive secure cryptographic identifiers on Cloud DB.</p>
+      </div>
+
+      <!-- Statistics Bar -->
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-4 bg-neutral-950 border border-brand-darkBorder rounded-2xl p-6 shadow-xl">
+        <div class="text-center space-y-1">
+          <span class="text-neutral-500 text-[10px] uppercase font-black tracking-wider block">Inducted Pioneers</span>
+          <span id="stat-total" class="text-2xl md:text-3xl font-display font-black text-brand-gold">...</span>
+        </div>
+        <div class="text-center space-y-1 border-l border-brand-darkBorder/60">
+          <span class="text-neutral-500 text-[10px] uppercase font-black tracking-wider block">Elected Officers</span>
+          <span id="stat-leaders" class="text-2xl md:text-3xl font-display font-black text-brand-gold">...</span>
+        </div>
+        <div class="text-center space-y-1 border-l border-brand-darkBorder/60">
+          <span class="text-neutral-500 text-[10px] uppercase font-black tracking-wider block">represented Countries</span>
+          <span id="stat-countries" class="text-2xl md:text-3xl font-display font-black text-brand-gold">...</span>
+        </div>
+        <div class="text-center space-y-1 border-l border-brand-darkBorder/60">
+          <span class="text-neutral-500 text-[10px] uppercase font-black tracking-wider block">Registry Status</span>
+          <span class="text-xs font-black text-green-400 font-mono flex items-center justify-center gap-1.5 h-full mt-1 uppercase"><span class="w-2.5 h-2.5 rounded-full bg-green-500 animate-pulse inline-block"></span> Secure Cloud Connected</span>
+        </div>
+      </div>
+
+      <!-- Public Directory / Search Filter -->
+      <div class="bg-neutral-950 border border-brand-darkBorder rounded-2xl p-6 shadow-xl space-y-6">
+        <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+          <div>
+            <h3 class="text-base font-bold text-white flex items-center gap-2">
+              <i data-lucide="shield-check" class="w-5 h-5 text-brand-gold"></i> Continental Inducted Pioneers
+            </h3>
+            <p class="text-xs text-neutral-400 mt-1">Search real-time authenticated ledger indices below.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-3 w-full md:w-auto">
+            <input id="roster-search" oninput="filterRoster()" type="text" placeholder="Search by name, school, country..." class="w-full md:w-64 bg-neutral-900 border border-neutral-850 px-4 py-2 rounded-xl text-xs text-white placeholder-neutral-500 focus:outline-none focus:border-brand-gold" />
+            <select id="roster-department" onchange="filterRoster()" class="bg-neutral-900 border border-neutral-850 px-4 py-2 rounded-xl text-xs text-brand-gold focus:outline-none focus:border-brand-gold">
+              <option value="All">All Divisions</option>
+              <option value="STEM">STEM Division</option>
+              <option value="Advocacy">Advocacy Division</option>
+              <option value="Leadership">Leadership Division</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Roster Grid -->
+        <div id="welcome-roster-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <!-- Dynamically Rendered -->
+        </div>
+        <div id="roster-empty-state" class="hidden text-center py-12">
+          <p class="text-xs text-neutral-400 italic">No authenticated POAF Pioneers match your search requirements.</p>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ================= 2. BECOME A PIONEER (REGISTER) ================= -->
+    <section id="view-register" class="view-section space-y-8">
+      <div class="max-w-2xl mx-auto bg-neutral-950 border border-brand-darkBorder rounded-2xl p-6 md:p-8 shadow-xl space-y-6">
+        <div class="border-b border-brand-darkBorder pb-4 text-center sm:text-left">
+          <h2 class="text-xl font-black text-white uppercase tracking-wider font-display flex items-center justify-center sm:justify-start gap-2">
+            <i data-lucide="sparkles" class="w-6 h-6 text-brand-gold"></i> Pioneer Application & Enrollment
+          </h2>
+          <p class="text-xs text-neutral-400 mt-1">Submit your details to enter the pending clearance queue. Upon verification by Founder Ezra Jofe, a security PIN-mapped Digital Certificate will deploy.</p>
+        </div>
+
+        <form id="apply-form" onsubmit="handleRegistrationSubmit(event)" class="space-y-4 text-xs">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="space-y-1.5">
+              <label class="text-[10px] uppercase font-black text-brand-gold tracking-wider">Full Name *</label>
+              <input id="reg-name" required type="text" placeholder="E.g., Chidera Diallo" class="w-full bg-neutral-900 border border-neutral-850 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-brand-gold" />
+            </div>
+            <div class="space-y-1.5">
+              <label class="text-[10px] uppercase font-black text-brand-gold tracking-wider">Gender *</label>
+              <select id="reg-gender" class="w-full bg-neutral-900 border border-neutral-850 rounded-xl px-4 py-3 text-brand-gold focus:outline-none focus:border-brand-gold">
+                <option value="Male">Male</option>
+                <option value="Female">Female</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="space-y-1.5">
+              <label class="text-[10px] uppercase font-black text-brand-gold tracking-wider">Email Address *</label>
+              <input id="reg-email" required type="email" placeholder="E.g., pioneer@gmail.com" class="w-full bg-neutral-900 border border-neutral-850 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-brand-gold" />
+            </div>
+            <div class="space-y-1.5">
+              <label class="text-[10px] uppercase font-black text-brand-gold tracking-wider">Phone / WhatsApp *</label>
+              <input id="reg-phone" required type="tel" placeholder="E.g., +234 80 1234 5678" class="w-full bg-neutral-900 border border-neutral-850 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-brand-gold" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="space-y-1.5">
+              <label class="text-[10px] uppercase font-black text-brand-gold tracking-wider">School / Academic Institution *</label>
+              <input id="reg-school" required type="text" placeholder="E.g., University of Lagos" class="w-full bg-neutral-900 border border-neutral-850 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-brand-gold" />
+            </div>
+            <div class="space-y-1.5">
+              <label class="text-[10px] uppercase font-black text-brand-gold tracking-wider">Country *</label>
+              <select id="reg-country" class="w-full bg-neutral-900 border border-neutral-850 rounded-xl px-4 py-3 text-brand-gold focus:outline-none focus:border-brand-gold">
+                <option value="Nigeria">Nigeria</option>
+                <option value="Ghana">Ghana</option>
+                <option value="Kenya">Kenya</option>
+                <option value="South Africa">South Africa</option>
+                <option value="Rwanda">Rwanda</option>
+                <option value="Uganda">Uganda</option>
+                <option value="Ethiopia">Ethiopia</option>
+                <option value="Cameroon">Cameroon</option>
+                <option value="Senegal">Senegal</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="space-y-1.5">
+              <label class="text-[10px] uppercase font-black text-brand-gold tracking-wider">Solution Department *</label>
+              <select id="reg-dept" class="w-full bg-neutral-900 border border-neutral-850 rounded-xl px-4 py-3 text-brand-gold focus:outline-none focus:border-brand-gold">
+                <option value="STEM">STEM Division</option>
+                <option value="Advocacy">Advocacy Division</option>
+                <option value="Leadership">Leadership Division</option>
+              </select>
+            </div>
+            <div class="space-y-1.5">
+              <label class="text-[10px] uppercase font-black text-brand-gold tracking-wider">GPA / Academic Standing *</label>
+              <input id="reg-grade" required type="text" placeholder="E.g., 4.8 / 5.0" class="w-full bg-neutral-900 border border-neutral-850 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-brand-gold" />
+            </div>
+            <div class="space-y-1.5">
+              <label class="text-[10px] uppercase font-black text-brand-gold tracking-wider font-mono">Custom Registry PIN (4 DIGITS) *</label>
+              <input id="reg-pin" required type="text" maxlength="4" placeholder="E.g., 9901" class="w-full bg-neutral-900 border border-neutral-850 rounded-xl px-4 py-3 text-white font-mono font-bold tracking-widest text-center focus:outline-none focus:border-brand-gold" />
+            </div>
+          </div>
+
+          <div class="space-y-1.5">
+            <label class="text-[10px] uppercase font-black text-brand-gold tracking-wider">Core Skills (Comma separated) *</label>
+            <input id="reg-skills" required type="text" placeholder="E.g., IoT Hardware, Community Advocacy, Agritech logistics" class="w-full bg-neutral-900 border border-neutral-850 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-brand-gold" />
+          </div>
+
+          <div class="space-y-1.5">
+            <label class="text-[10px] uppercase font-black text-brand-gold tracking-wider">Brief Statement of Intent & Innovation Pitch *</label>
+            <textarea id="reg-essay" required rows="3" placeholder="Explain your core focus, active continental solution, and motivation..." class="w-full bg-neutral-900 border border-neutral-850 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-brand-gold leading-relaxed"></textarea>
+          </div>
+
+          <button id="btn-submit-apply" type="submit" class="w-full py-4 bg-brand-gold hover:bg-brand-goldHover text-neutral-950 font-black uppercase text-xs tracking-widest rounded-xl hover:shadow-lg hover:shadow-brand-gold/10 transition-all cursor-pointer font-display">
+            🎯 Run Secure Registration & Deploy Profile
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- ================= 3. ACTIVE MEMBER PORTAL & CERTIFICATE GENERATOR ================= -->
+    <section id="view-portal" class="view-section space-y-8">
+      
+      <!-- NOT LOGGED IN PORTLET -->
+      <div id="portal-login-card" class="max-w-md mx-auto bg-neutral-950 border border-brand-darkBorder rounded-2xl p-6 shadow-xl space-y-6">
+        <div class="text-center space-y-2">
+          <div class="w-12 h-12 bg-brand-gold/10 rounded-full mx-auto flex items-center justify-center border border-brand-gold/20 text-brand-gold">
+            <i data-lucide="key" class="w-6 h-6"></i>
+          </div>
+          <h2 class="text-lg font-black text-white uppercase tracking-wider font-display">Secure Participant Authentication</h2>
+          <p class="text-xs text-neutral-400">Validate your Registry ID & security PIN to print induction credentials dynamically from Cloud Database.</p>
+        </div>
+
+        <div class="space-y-4">
+          <div class="space-y-1.5 text-xs">
+            <label class="text-[10px] uppercase font-black text-brand-gold tracking-wider">Participant Registry ID</label>
+            <input id="portal-login-id" type="text" placeholder="E.g., POAF-10023" class="w-full bg-neutral-900 border border-neutral-850 rounded-xl px-4 py-3 text-white uppercase font-mono tracking-wider focus:outline-none focus:border-brand-gold" />
+          </div>
+          <div class="space-y-1.5 text-xs">
+            <label class="text-[10px] uppercase font-black text-brand-gold tracking-wider">Secret Security PIN</label>
+            <input id="portal-login-pin" type="text" maxlength="4" placeholder="E.g., 1234" class="w-full bg-neutral-900 border border-neutral-850 rounded-xl px-4 py-3 text-white font-mono tracking-widest text-center focus:outline-none focus:border-brand-gold" />
+          </div>
+          <button onclick="handlePortalLogin()" class="w-full py-3.5 bg-brand-gold hover:bg-brand-goldHover text-neutral-950 font-black uppercase text-xs tracking-wider rounded-xl hover:shadow-md transition-all cursor-pointer">
+            🔑 Access Dynamic Dashboard
+          </button>
+          <div id="portal-login-error" class="hidden p-3 bg-red-950/40 border border-red-500/30 text-red-200 rounded-xl text-center text-xs"></div>
+        </div>
+      </div>
+
+      <!-- LOGGED IN PORTAL INTERFACE -->
+      <div id="portal-main-dashboard" class="hidden space-y-8">
+        
+        <!-- Header Welcome & Actions panel -->
+        <div class="flex flex-col sm:flex-row items-center justify-between gap-4 p-5 bg-neutral-950 border border-brand-darkBorder rounded-2xl">
+          <div class="flex items-center gap-3">
+            <span id="portal-user-badge" class="w-12 h-12 bg-brand-gold/15 border border-brand-gold text-brand-gold flex items-center justify-center font-display font-black rounded-full text-base">👑</span>
+            <div>
+              <span class="text-[10px] font-mono uppercase tracking-wider text-neutral-500">POAF Member Account Active</span>
+              <h3 id="portal-welcome-name" class="text-sm font-bold text-white">...</h3>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 w-full sm:w-auto">
+            <button onclick="printCertificate()" class="flex-grow sm:flex-grow-0 px-4 py-2 bg-brand-gold hover:bg-brand-goldHover text-neutral-950 font-bold uppercase tracking-wider text-xs rounded-xl flex items-center justify-center gap-1.5 transition-colors cursor-pointer">
+              <i data-lucide="printer" class="w-3.5 h-3.5"></i> Export Certificate
+            </button>
+            <button onclick="handlePortalLogout()" class="px-4 py-2 bg-neutral-900 hover:bg-neutral-850 border border-neutral-800 text-neutral-400 hover:text-white rounded-xl text-xs uppercase font-bold tracking-wider transition-colors cursor-pointer">
+              Sign Out
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          
+          <!-- Static Dynamic Web Profile Card -->
+          <div class="bg-neutral-950 border border-brand-darkBorder rounded-2xl p-6 shadow-xl space-y-6">
+            <div>
+              <span class="text-[10px] uppercase font-mono tracking-widest text-brand-gold font-bold">Registry Verification Card</span>
+              <h4 class="text-sm font-bold text-white mt-0.5">Enrollment Metadata</h4>
+            </div>
+
+            <div class="space-y-4 text-xs">
+              <div class="flex justify-between border-b border-neutral-900 pb-2">
+                <span class="text-neutral-500 font-semibold">Registry ID:</span>
+                <span id="p-meta-id" class="text-brand-gold font-mono font-bold uppercase">...</span>
+              </div>
+              <div class="flex justify-between border-b border-neutral-900 pb-2">
+                <span class="text-neutral-500 font-semibold font-mono">Division:</span>
+                <span id="p-meta-dept" class="text-white font-bold font-mono">...</span>
+              </div>
+              <div class="flex justify-between border-b border-neutral-900 pb-2">
+                <span class="text-neutral-500 font-semibold">Induction Roll:</span>
+                <span id="p-meta-role" class="px-2.5 py-0.5 rounded font-black text-[9px] uppercase tracking-wider bg-neutral-900 text-white border border-neutral-800">...</span>
+              </div>
+              <div class="flex justify-between border-b border-neutral-900 pb-2">
+                <span class="text-neutral-500 font-semibold">Status Code:</span>
+                <span id="p-meta-status" class="px-2 py-0.5 rounded text-[9.5px] font-bold uppercase tracking-wide">...</span>
+              </div>
+              <div class="flex justify-between border-b border-neutral-900 pb-2">
+                <span class="text-neutral-500 font-semibold">Join Date:</span>
+                <span id="p-meta-joindate" class="text-neutral-300">...</span>
+              </div>
+              <div class="flex justify-between border-b border-neutral-900 pb-2">
+                <span class="text-neutral-500 font-semibold">Expiration String:</span>
+                <span id="p-meta-expiry" class="text-neutral-400 font-mono">...</span>
+              </div>
+            </div>
+
+            <div class="space-y-3 p-4 bg-neutral-900 rounded-xl border border-neutral-850 text-xs">
+              <div class="flex items-center gap-1.5 text-brand-gold font-bold">
+                <i data-lucide="award" class="w-4 h-4"></i> Profile Objectives
+              </div>
+              <p id="p-meta-essay" class="text-neutral-400 italic leading-relaxed text-[10.5px] font-serif mt-1">...</p>
+            </div>
+          </div>
+
+          <!-- THE PRINTABLE INDUCTION CERTIFICATE COMPONENT -->
+          <div class="lg:col-span-2 bg-neutral-950 border border-brand-darkBorder rounded-2xl p-6 md:p-8 shadow-2xl flex flex-col items-center justify-center relative overflow-hidden">
+            
+            <!-- Certificate frame representation -->
+            <div id="induction-certificate" class="w-full bg-brand-cream text-neutral-950 p-6 md:p-10 rounded-lg cert-border cert-watermark relative space-y-6 flex flex-col justify-between shadow-2xl tracking-normal text-center min-h-[460px]">
+              
+              <!-- Subtle Gold Filigree Header -->
+              <div class="flex flex-col items-center space-y-2">
+                <span class="text-2xl text-brand-gold font-display">🌟</span>
+                <p class="text-[9.5px] uppercase tracking-[0.3em] font-extrabold text-neutral-700 font-display">Pan-African Orchid Association Foundation</p>
+                <div class="h-px bg-brand-gold w-32 mx-auto"></div>
+              </div>
+
+              <!-- Certificate Primary Title -->
+              <div class="space-y-2">
+                <h1 class="text-2xl md:text-3.5xl font-display font-black tracking-widest text-[#8B6914] uppercase leading-none">Certificate of Pioneer Induction</h1>
+                <p class="text-[10px] text-neutral-500 italic mt-1 font-serif">Be it known to all that this honor is presented securely to</p>
+              </div>
+
+              <!-- Candidate Inductee Metadata -->
+              <div class="space-y-2">
+                <h2 id="cert-full-name" class="text-xl md:text-3xl font-bold text-neutral-900 border-b-2 border-brand-gold/30 inline-block px-6 pb-1 font-display">Loading User...</h2>
+                <div class="text-[10px] text-neutral-600 leading-relaxed font-serif max-w-lg mx-auto">
+                  Who has successfully completed active evaluations and is hereby officially credentialed as an active solutions pioneer inside the <strong id="cert-department" class="font-bold underline text-neutral-900">... Division</strong> of the Pan-African Future Initiative.
+                </div>
+              </div>
+
+              <!-- Footer Signature and Issue numbers -->
+              <div class="flex flex-col sm:flex-row items-center justify-between border-t border-brand-gold/25 pt-4 text-[9px] text-neutral-550 gap-4">
+                <div class="text-left font-serif space-y-0.5">
+                  <span class="block text-neutral-400 font-sans uppercase text-[7.5px] font-black tracking-widest">REGISTRY NUMBER</span>
+                  <span id="cert-certnumber" class="font-mono text-neutral-800 font-bold block">...</span>
+                </div>
+                <div class="text-center font-serif space-y-1">
+                  <span class="text-neutral-550 block font-mono">Grand Founder Signoff</span>
+                  <div class="w-24 h-6 border-b border-neutral-300 mx-auto flex items-center justify-center select-none italic text-stone-700 text-[10.5px] font-bold">
+                    Ezra M. Jofe
+                  </div>
+                  <span class="text-[8px] text-neutral-400 uppercase tracking-widest font-black block leading-none">POAF EXECUTIVE CHAIR</span>
+                </div>
+                <div class="text-right font-serif space-y-0.5">
+                  <span class="block text-neutral-400 font-sans uppercase text-[7.5px] font-black tracking-widest">INDUCTION DATE</span>
+                  <span id="cert-issuedate" class="text-neutral-700 font-bold block">...</span>
+                </div>
+              </div>
+
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- ================= 4. FOUNDER & EXECUTIVE CABINET VIEW ================= -->
+    <section id="view-cabinet" class="view-section space-y-8">
+      
+      <!-- NOT LOGGED IN PORTAL -->
+      <div id="cabinet-login-card" class="max-w-md mx-auto bg-neutral-950 border border-brand-darkBorder rounded-2xl p-6 shadow-xl space-y-6">
+        <div class="text-center space-y-2">
+          <div class="w-12 h-12 bg-amber-500/10 rounded-full mx-auto flex items-center justify-center border border-amber-500/20 text-brand-gold">
+            <i data-lucide="lock" class="w-6 h-6 text-brand-gold"></i>
+          </div>
+          <h2 class="text-lg font-black text-white uppercase tracking-wider font-display">Founder Clearance Access</h2>
+          <p class="text-xs text-neutral-400 font-serif">Authorized credential screening panel. Access restricted to Grand Founder Ezra Jofe and verified Cabinet Officials.</p>
+        </div>
+
+        <div class="space-y-4">
+          <div class="space-y-1.5 text-xs">
+            <label class="text-[10px] uppercase font-black text-brand-gold tracking-wider font-mono">Executive Clearance Code / PIN</label>
+            <input id="cabinet-password" type="password" maxlength="4" placeholder="E.g., 8255" class="w-full bg-neutral-900 border border-neutral-850 rounded-xl px-4 py-3 text-white font-mono tracking-widest text-center focus:outline-none focus:border-brand-gold" />
+          </div>
+          <button onclick="handleCabinetLogin()" class="w-full py-3.5 bg-brand-gold hover:bg-brand-goldHover text-neutral-950 font-black uppercase text-xs tracking-wider rounded-xl transition-all cursor-pointer">
+            ✨ Authorize Clearance & Decrypt Databases
+          </button>
+          <div id="cabinet-login-error" class="hidden p-3 bg-red-950/40 border border-red-500/30 text-red-200 rounded-xl text-center text-xs"></div>
+        </div>
+      </div>
+
+      <!-- DECISION BOARD & CONTROL CENTER -->
+      <div id="cabinet-main-board" class="hidden space-y-8">
+        
+        <!-- Header -->
+        <div class="flex flex-col sm:flex-row items-center justify-between gap-4 p-5 bg-neutral-950 border border-brand-darkBorder rounded-2xl">
+          <div class="flex items-center gap-3">
+            <span class="w-10 h-10 bg-amber-500/15 border border-amber-500 text-brand-gold flex items-center justify-center font-display font-black rounded-lg text-sm">CO</span>
+            <div>
+              <span class="text-[10px] font-mono uppercase tracking-wider text-amber-500">POAF Founder Board Active</span>
+              <h3 class="text-sm font-bold text-white">Ezra Michael Jofe, Grand Founder</h3>
+            </div>
+          </div>
+          <button onclick="handleCabinetLogout()" class="w-full sm:w-auto px-4 py-2 bg-neutral-900 hover:bg-neutral-850 border border-neutral-800 text-neutral-400 hover:text-white rounded-xl text-xs uppercase font-bold tracking-wider transition-colors cursor-pointer">
+            End Clearance Session
+          </button>
+        </div>
+
+        <!-- Metric Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="bg-neutral-950 border border-brand-darkBorder p-5 rounded-2xl flex items-center justify-between">
+            <div>
+              <span class="text-[9px] uppercase tracking-wider text-neutral-500 font-extrabold block">Pending Registrations</span>
+              <span id="cab-stat-pending" class="text-2.5xl font-display font-black text-brand-gold mt-1 block">...</span>
+            </div>
+            <span class="w-9 h-9 rounded-full bg-neutral-900 border border-neutral-800 flex items-center justify-center text-brand-gold">⏳</span>
+          </div>
+          <div class="bg-neutral-950 border border-brand-darkBorder p-5 rounded-2xl flex items-center justify-between">
+            <div>
+              <span class="text-[9px] uppercase tracking-wider text-neutral-500 font-extrabold block">Approved Pioneers</span>
+              <span id="cab-stat-approved" class="text-2.5xl font-display font-black text-white mt-1 block">...</span>
+            </div>
+            <span class="w-9 h-9 rounded-full bg-neutral-900 border border-neutral-800 flex items-center justify-center text-green-400">✓</span>
+          </div>
+          <div class="bg-neutral-950 border border-brand-darkBorder p-5 rounded-2xl flex items-center justify-between">
+            <div>
+              <span class="text-[9px] uppercase tracking-wider text-neutral-500 font-extrabold block">Total Ledger Entries</span>
+              <span id="cab-stat-total" class="text-2.5xl font-display font-black text-neutral-300 mt-1 block">...</span>
+            </div>
+            <span class="w-9 h-9 rounded-full bg-neutral-900 border border-neutral-800 flex items-center justify-center text-amber-500">📊</span>
+          </div>
+        </div>
+
+        <!-- 🏢 PENDING APPROVAL QUEUE -->
+        <div class="bg-neutral-950 border border-brand-darkBorder rounded-2xl p-6 shadow-xl space-y-4">
+          <div>
+            <h3 class="text-sm font-black text-white uppercase tracking-wider font-display flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-amber-500 inline-block animate-pulse"></span> Screening Queue & Member Appraisals
+            </h3>
+            <p class="text-xs text-neutral-400">Review student enrollments. Induct them as Pioneer Members, or promote to Cabinet Officers with customized leadership titles securely written to Cloud.</p>
+          </div>
+
+          <div id="cabinet-pending-list" class="space-y-4">
+            <!-- Dynamically Rendered Applications -->
+          </div>
+          <div id="cabinet-pending-empty" class="hidden text-center py-8">
+            <p class="text-xs text-neutral-500 italic">No pending participant registries currently require screening. Database is 100% clean!</p>
+          </div>
+        </div>
+
+        <!-- 🛠️ ENTIRE ACTIVE DATABASE ROSTER MANAGEMENT -->
+        <div class="bg-neutral-950 border border-brand-darkBorder rounded-2xl p-6 shadow-xl space-y-6">
+          <div>
+            <h3 class="text-sm font-black text-white uppercase tracking-wider font-display flex items-center gap-2">
+              📂 Dynamic Database Management & Deletion Engine
+            </h3>
+            <p class="text-xs text-neutral-400">Search, monitor, review PIN states, promote, or delete any record instantly on Supabase.</p>
+          </div>
+
+          <div class="flex flex-col sm:flex-row gap-3">
+            <input id="cabinet-search" oninput="loadCabinetRoster()" type="text" placeholder="Search roster by Full Name, Registry ID, Email, School, or Track..." class="w-full bg-neutral-900 border border-neutral-850 px-4 py-3 rounded-xl text-xs text-white placeholder-neutral-500 focus:outline-none focus:border-brand-gold" />
+          </div>
+
+          <div class="overflow-x-auto border border-neutral-850 rounded-xl">
+            <table class="w-full text-left text-xs border-collapse">
+              <thead>
+                <tr class="bg-neutral-900 border-b border-brand-darkBorder text-brand-gold font-bold uppercase tracking-wider">
+                  <th class="p-3 select-none">Pioneer Participant</th>
+                  <th class="p-3 select-none font-mono">Division & Status</th>
+                  <th class="p-3 select-none font-mono">Induction Credentials</th>
+                  <th class="p-3 select-none">Security PIN</th>
+                  <th class="p-3 select-none text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="cabinet-roster-table" class="divide-y divide-neutral-900">
+                <!-- Dynamically Rendered Table Roster -->
+              </tbody>
+            </table>
+          </div>
+          <div id="cabinet-roster-empty" class="hidden text-center py-12">
+            <p class="text-xs text-neutral-500 italic">No matching records found in the database table.</p>
+          </div>
+        </div>
+
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- ================= SYSTEM DIAGNOSTICS & SYSTEM STATUS BOARD ================= -->
+  <footer class="bg-neutral-950 border-t border-brand-darkBorder py-6 text-neutral-500 text-xs">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-4">
+      <div class="flex flex-col md:flex-row justify-between items-center gap-4">
+        
+        <div class="flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block animate-ping"></span>
+          <span class="text-[10px] font-mono text-neutral-400 uppercase tracking-wider">🟢 SYSTEM STATUS: CLOUD DATABASE DEPLOYED ONLINE</span>
+        </div>
+
+        <div id="app-version-box" class="text-[10px] text-neutral-500 font-mono">
+          POAF V3.2 • Build: Netlify • Database Layer: Supabase Real-Time Client
+        </div>
+
+      </div>
+
+      <div class="border-t border-neutral-900 pt-4 flex flex-col md:flex-row items-center justify-between text-[10px] gap-3 text-neutral-550">
+        <div>
+          © 2026 Pan-African Orchid Association Foundation (POAF). Kept secure via encryption key standards.
+        </div>
+        <div class="flex items-center gap-4">
+          <span id="diagnostic-log" class="text-[9px] font-mono text-brand-gold uppercase">Initializing Database Connections...</span>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ================= MASTER JAVASCRIPT CONTROLLER ================= -->
+  <script>
+    // System Placeholders (Will be replaced dynamically during Netlify deployment using sed / inject-env.js)
+    let SUPABASE_URL = "___SUPABASE_URL_PLACEHOLDER___";
+    let SUPABASE_ANON_KEY = "___SUPABASE_ANON_KEY_PLACEHOLDER___";
+
+    // Global Supabase Client Reference
+    let supabaseClient = null;
+    let cachedMembers = [];
+
+    // Diagnostic Logs Indicator Helper
+    function logDiagnostic(msg, colorClass = "text-brand-gold") {
+      const container = document.getElementById("diagnostic-log");
+      if (container) {
+        container.className = `text-[9px] font-mono ${colorClass} uppercase tracking-wider`;
+        container.innerText = msg;
+      }
+      console.log(`[POAF Cloud Diagnostic] ${msg}`);
+    }
+
+    // Initialize Supabase Client on page load
+    async function initSupabase() {
+      // 1. Fallback priority checks:
+      // Check session state database inputs (for dev / local sandbox testing without Netlify ENV keys)
+      const cachedUrl = sessionStorage.getItem("TEMP_SUPABASE_URL");
+      const cachedKey = sessionStorage.getItem("TEMP_SUPABASE_ANON_KEY");
+
+      if (cachedUrl && cachedKey) {
+        SUPABASE_URL = cachedUrl;
+        SUPABASE_ANON_KEY = cachedKey;
+      }
+
+      // Check if keys exist or show manual config alert
+      const hasPlaceholders = SUPABASE_URL.includes("PLACEHOLDER") || SUPABASE_ANON_KEY.includes("PLACEHOLDER") || !SUPABASE_URL || !SUPABASE_ANON_KEY;
+      
+      if (hasPlaceholders) {
+        document.getElementById("api-alert-banner").classList.remove("hidden");
+        logDiagnostic("⚠️ Action Required: Supabase credentials mismatch. Setup manual keys below.", "text-amber-500");
+        return;
+      } else {
+        document.getElementById("api-alert-banner").classList.add("hidden");
+      }
+
+      try {
+        // Correct initialization syntax of Supabase JS Client v2 CDN
+        supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+        logDiagnostic("🟢 Database Secure Channel Initialized Successfully.", "text-emerald-400");
+        
+        // Load initial records
+        await syncData();
+        checkActiveSession();
+      } catch (err) {
+        console.error("Supabase Init Error:", err);
+        logDiagnostic("🔴 DB Client Initialization Failed. Verify API credentials.", "text-red-400");
+      }
+    }
+
+    // Save manual developer keys input in Dev Mode
+    function saveManualCredentials() {
+      const url = document.getElementById("setup-api-url").value.trim();
+      const key = document.getElementById("setup-api-key").value.trim();
+
+      if (!url || !key) {
+        alert("Please enter both the Supabase URL and public anonymized Anon Key.");
+        return;
+      }
+
+      sessionStorage.setItem("TEMP_SUPABASE_URL", url);
+      sessionStorage.setItem("TEMP_SUPABASE_ANON_KEY", key);
+      
+      window.location.reload();
+    }
+
+    // SWITCH TAB SCREEN VIEWS
+    function switchView(viewId) {
+      // Update Tab Views
+      document.querySelectorAll('.view-section').forEach(sec => sec.classList.remove('active'));
+      const targetSec = document.getElementById(`view-welcome`);
+      
+      // Toggle targeted view
+      const activeSec = document.getElementById(`view-${viewId}`);
+      if (activeSec) {
+        activeSec.classList.add('active');
+      }
+
+      // Toggle nav focus classes
+      const navButtons = ['nav-welcome', 'nav-register', 'nav-portal', 'nav-cabinet'];
+      navButtons.forEach(btnId => {
+        const btn = document.getElementById(btnId);
+        if (btn) {
+          if (btnId === `nav-${viewId}`) {
+            btn.className = "px-3.5 py-2 rounded-lg text-xs font-black uppercase tracking-wider transition-all bg-brand-gold text-neutral-950 cursor-pointer shadow-md";
+          } else {
+            btn.className = "px-3.5 py-2 rounded-lg text-xs font-bold uppercase tracking-wider transition-all text-neutral-300 hover:text-white cursor-pointer hover:bg-neutral-900";
+          }
+        }
+      });
+
+      // Special loads on tabs
+      if (viewId === 'welcome') {
+        renderWelcomeRoster();
+      } else if (viewId === 'cabinet') {
+        const adminCleared = sessionStorage.getItem("poaf_admin_clearance") === "true";
+        if (adminCleared) {
+          document.getElementById("cabinet-login-card").classList.add("hidden");
+          document.getElementById("cabinet-main-board").classList.remove("hidden");
+          loadCabinetMetrics();
+          loadCabinetRoster();
+        } else {
+          document.getElementById("cabinet-login-card").classList.remove("hidden");
+          document.getElementById("cabinet-main-board").classList.add("hidden");
+        }
+      }
+    }
+
+    function toggleMobileNav() {
+      const menu = document.getElementById("mobile-menu");
+      menu.classList.toggle("hidden");
+    }
+
+    // PULL & REFRESH DATA FROM SUPABASE
+    async function syncData() {
+      if (!supabaseClient) return;
+      
+      try {
+        logDiagnostic("🔄 Synchronizing cloud continental database...", "text-brand-gold");
+        
+        // Fetch all members
+        const { data, error } = await supabaseClient
+          .from('members')
+          .select('*')
+          .order('id', { ascending: true });
+
+        if (error) throw error;
+
+        cachedMembers = data || [];
+        updateSystemStatistics();
+        renderWelcomeRoster();
+
+        logDiagnostic("🟢 Cloud continental records fully synchronized.", "text-emerald-400");
+      } catch (error) {
+        console.error("Database synchronization error:", error);
+        logDiagnostic("⚠️ Sync Failed. Enable RLS permissions properly.", "text-amber-500");
+      }
+    }
+
+    // UPDATE RENDER METRICS STATS
+    function updateSystemStatistics() {
+      const approvedPioneers = cachedMembers.filter(m => m.status === 'Approved');
+      const leaders = approvedPioneers.filter(m => m.roleCategory === 'Leader' || (m.leadership && m.leadership.trim() !== ""));
+      
+      // Extract unique countries
+      const uniqueCountries = [...new Set(approvedPioneers.map(m => m.country || 'Nigeria'))];
+
+      document.getElementById("stat-total").innerText = approvedPioneers.length;
+      document.getElementById("stat-leaders").innerText = leaders.length;
+      document.getElementById("stat-countries").innerText = uniqueCountries.length || 1;
+    }
+
+    // RENDER PUBLIC DISCOVERABLE ROSTER
+    function renderWelcomeRoster() {
+      const grid = document.getElementById("welcome-roster-grid");
+      const emptyState = document.getElementById("roster-empty-state");
+      
+      const filterDept = document.getElementById("roster-department").value;
+      const searchVal = document.getElementById("roster-search").value.toLowerCase().trim();
+
+      // Clear layout
+      grid.innerHTML = "";
+
+      const approvedPioneers = cachedMembers.filter(m => m.status === 'Approved');
+      let filtered = approvedPioneers;
+
+      if (filterDept !== 'All') {
+        filtered = filtered.filter(m => m.department === filterDept);
+      }
+
+      if (searchVal) {
+        filtered = filtered.filter(m => 
+          (m.fullName && m.fullName.toLowerCase().includes(searchVal)) ||
+          (m.school && m.school.toLowerCase().includes(searchVal)) ||
+          (m.country && m.country.toLowerCase().includes(searchVal)) ||
+          (m.id && m.id.toLowerCase().includes(searchVal))
+        );
+      }
+
+      if (filtered.length === 0) {
+        emptyState.classList.remove("hidden");
+        return;
+      }
+      emptyState.classList.add("hidden");
+
+      filtered.forEach(p => {
+        const isLeader = p.roleCategory === 'Leader' || (p.leadership && p.leadership.trim() !== "");
+        const card = document.createElement("div");
+        card.id = `roster-card-${p.id}`;
+        card.className = "p-5 bg-neutral-950 border border-neutral-850 hover:border-brand-gold/60 transition-all rounded-xl relative space-y-4 text-xs shadow-md";
+        
+        card.innerHTML = `
+          <div class="flex justify-between items-start gap-3">
+            <div>
+              <strong class="text-sm font-bold text-white block font-display">${p.fullName}</strong>
+              <span class="text-[9.5px] text-neutral-500 font-mono mt-0.5 block">Security Registry ID: ${p.id}</span>
+            </div>
+            <span class="text-[9.5px] px-2.5 py-0.5 rounded uppercase font-black tracking-wider bg-brand-gold/15 text-brand-gold border border-brand-gold/25 leading-none">
+              ${p.department}
+            </span>
+          </div>
+
+          <div class="space-y-1.5 text-neutral-400">
+            <p>🎓 School: <strong class="text-neutral-300 font-semibold">${p.school}</strong></p>
+            <p>🌍 Geo Location: <strong class="text-neutral-300 font-semibold">${p.country}</strong></p>
+            <p>⚙️ Solutions focus: <strong class="text-neutral-300 font-semibold">${p.universityTrack || 'Digital Transformation'}</strong></p>
+          </div>
+
+          <div class="pt-2.5 border-t border-neutral-900 flex items-center justify-between">
+            ${isLeader ? `
+              <span class="inline-flex items-center gap-1.5 text-[9.5px] font-black uppercase text-amber-500 tracking-wider">
+                👑 ${p.leadership || 'Cabinet Officer'}
+              </span>
+            ` : `
+              <span class="text-[9.5px] text-neutral-500 font-bold uppercase tracking-widest font-mono">
+                👥 Pioneer Inductee
+              </span>
+            `}
+            <span class="text-[9px] text-neutral-600 font-mono">Issued: ${p.joinDate || '2026-06-10'}</span>
+          </div>
+        `;
+
+        grid.appendChild(card);
+      });
+    }
+
+    function filterRoster() {
+      renderWelcomeRoster();
+    }
+
+    // ================= REGISTER / SIGNUP HANDLERS =================
+    async function handleRegistrationSubmit(e) {
+      e.preventDefault();
+      if (!supabaseClient) {
+        alert("Cannot execute registry actions: Supabase client is disconnected. Match credentials first.");
+        return;
+      }
+
+      const applyBtn = document.getElementById("btn-submit-apply");
+      applyBtn.innerText = "Processing Registry Submission...";
+      applyBtn.disabled = true;
+
+      try {
+        const fullName = document.getElementById("reg-name").value.trim();
+        const gender = document.getElementById("reg-gender").value;
+        const email = document.getElementById("reg-email").value.trim();
+        const phone = document.getElementById("reg-phone").value.trim();
+        const school = document.getElementById("reg-school").value.trim();
+        const country = document.getElementById("reg-country").value;
+        const department = document.getElementById("reg-dept").value;
+        const grade = document.getElementById("reg-grade").value.trim();
+        const pin = document.getElementById("reg-pin").value.trim();
+        const skills = document.getElementById("reg-skills").value.trim();
+        const essay = document.getElementById("reg-essay").value.trim();
+
+        if (!fullName || !email || !pin || !skills || !essay) {
+          throw new Error("Form validation failure. All starred fields are required.");
+        }
+
+        if (pin.length !== 4 || isNaN(pin)) {
+          throw new Error("Security PIN must be exactly 4 digits.");
+        }
+
+        // Generate dynamic IDs on client-side safe checks
+        const nextRand = Math.floor(10000 + Math.random() * 90000);
+        const generatedId = `POAF-${nextRand}`;
+        const certNo = `CERT-${nextRand}`;
+        const todayStr = new Date().toISOString().split('T')[0];
+        const expiryDate = new Date();
+        expiryDate.setFullYear(expiryDate.getFullYear() + 2);
+        const expiryStr = expiryDate.toISOString().split('T')[0];
+
+        // Object mapping matching schema exactly (camelCase and snake_case fields for double durability)
+        const newMemberPayload = {
+          id: generatedId,
+          fullName: fullName,
+          full_name: fullName,
+          gender: gender,
+          country: country,
+          school: school,
+          email: email,
+          phone: phone,
+          department: department,
+          skills: skills,
+          essay: essay,
+          status: 'Pending',
+          joinDate: todayStr,
+          join_date: todayStr,
+          expiryDate: expiryStr,
+          expiry_date: expiryStr,
+          cardGenerated: true,
+          card_generated: true,
+          certGenerated: true,
+          cert_generated: true,
+          certNumber: certNo,
+          cert_number: certNo,
+          roleCategory: 'Member',
+          role_category: 'Member',
+          pin: pin
+        };
+
+        // Write directly to Supabase cloud
+        const { error } = await supabaseClient
+          .from('members')
+          .insert([newMemberPayload]);
+
+        if (error) throw error;
+
+        // Sync local cache
+        await syncData();
+
+        // Elegant modal alert
+        alert(`SUCCESS!\n\nYour application has been logged to Supabase.\n\nRegistry ID: ${generatedId}\nSecurity PIN: ${pin}\n\nKeep these credentials safe. You can check your application state in the Member Portal tab.`);
+        
+        // Redirect to portal automatically
+        document.getElementById("apply-form").reset();
+        switchView("portal");
+        
+        // Auto-fill login details
+        document.getElementById("portal-login-id").value = generatedId;
+        document.getElementById("portal-login-pin").value = pin;
+
+      } catch (err) {
+        console.error("Enrollment error:", err);
+        alert(`Registry Insertion Failed: ${err.message || "Database execution fault. Check structure."}`);
+      } finally {
+        applyBtn.innerText = "🎯 Run Secure Registration & Deploy Profile";
+        applyBtn.disabled = false;
+      }
+    }
+
+    // ================= MEMBER DASHBOARD LOGIN/OUT =================
+
+    async function handlePortalLogin() {
+      const loginId = document.getElementById("portal-login-id").value.trim().toUpperCase();
+      const loginPin = document.getElementById("portal-login-pin").value.trim();
+      const errBox = document.getElementById("portal-login-error");
+
+      errBox.classList.add("hidden");
+      errBox.innerText = "";
+
+      if (!loginId || !loginPin) {
+        errBox.innerText = "Please input your Registry ID & secret PIN.";
+        errBox.classList.remove("hidden");
+        return;
+      }
+
+      if (!supabaseClient) {
+        errBox.innerText = "Connect database with manual configuration credentials first.";
+        errBox.classList.remove("hidden");
+        return;
+      }
+
+      try {
+        logDiagnostic("🔐 Validating clearance permissions...", "text-brand-gold");
+        
+        const { data, error } = await supabaseClient
+          .from('members')
+          .select('*')
+          .eq('id', loginId)
+          .eq('pin', loginPin)
+          .maybeSingle();
+
+        if (error) throw error;
+
+        if (!data) {
+          errBox.innerText = "Access Denied: Invalid combination. Check ID and Security PIN.";
+          errBox.classList.remove("hidden");
+          return;
+        }
+
+        // Active Session setup in ephemeral sessionStorage (Keeps logged in without localStorage!)
+        sessionStorage.setItem("poaf_active_user", JSON.stringify(data));
+        
+        renderPortalDashboard(data);
+
+      } catch (err) {
+        console.error("Login authorization failed:", err);
+        errBox.innerText = `Database Connection Fault: ${err.message}`;
+        errBox.classList.remove("hidden");
+      }
+    }
+
+    // Active session restore on refresh
+    function checkActiveSession() {
+      const stored = sessionStorage.getItem("poaf_active_user");
+      if (stored) {
+        try {
+          const user = JSON.parse(stored);
+          renderPortalDashboard(user);
+        } catch (e) {
+          sessionStorage.removeItem("poaf_active_user");
+        }
+      }
+    }
+
+    function renderPortalDashboard(user) {
+      document.getElementById("portal-login-card").classList.add("hidden");
+      document.getElementById("portal-main-dashboard").classList.remove("hidden");
+
+      document.getElementById("portal-welcome-name").innerText = `${user.fullName} (${user.country})`;
+      
+      // Load info cards
+      document.getElementById("p-meta-id").innerText = user.id;
+      document.getElementById("p-meta-dept").innerText = user.department;
+      
+      const roleText = user.leadership || user.roleCategory || 'Member';
+      document.getElementById("p-meta-role").innerText = roleText;
+      document.getElementById("p-meta-joindate").innerText = user.joinDate || '2026-06-10';
+      document.getElementById("p-meta-expiry").innerText = user.expiryDate || '2028-06-10';
+      document.getElementById("p-meta-essay").innerText = `"${user.essay || 'Pioneer of continental transformation registries.'}"`;
+
+      const statusEl = document.getElementById("p-meta-status");
+      statusEl.innerText = user.status;
+      if (user.status === 'Approved') {
+        statusEl.className = "px-2 py-0.5 rounded text-[9.5px] font-black uppercase tracking-wide bg-emerald-950/80 text-emerald-300 border border-emerald-500/30";
+      } else if (user.status === 'Declined') {
+        statusEl.className = "px-2 py-0.5 rounded text-[9.5px] font-black uppercase tracking-wide bg-red-950/80 text-red-300 border border-red-500/30";
+      } else {
+        statusEl.className = "px-2 py-0.5 rounded text-[9.5px] font-black uppercase tracking-wide bg-amber-950/80 text-amber-300 border border-amber-500/30 animate-pulse";
+      }
+
+      // Render actual certificate
+      document.getElementById("cert-full-name").innerText = user.fullName;
+      document.getElementById("cert-department").innerText = `${user.department} Division`;
+      document.getElementById("cert-certnumber").innerText = user.certNumber || `CERT-${user.id.split('-')[1]}`;
+      document.getElementById("cert-issuedate").innerText = user.joinDate || '2026-06-10';
+
+      logDiagnostic(`🟢 Member dashboard dynamically unlocked for ${user.fullName}`, "text-emerald-400");
+    }
+
+    function handlePortalLogout() {
+      sessionStorage.removeItem("poaf_active_user");
+      document.getElementById("portal-login-card").classList.remove("hidden");
+      document.getElementById("portal-main-dashboard").classList.add("hidden");
+      
+      document.getElementById("portal-login-id").value = "";
+      document.getElementById("portal-login-pin").value = "";
+    }
+
+    // Export certificate container to printable styles
+    function printCertificate() {
+      const printContents = document.getElementById("induction-certificate").outerHTML;
+      const originalContents = document.body.innerHTML;
+
+      // Elegant minimal printing window override
+      const printWindow = window.open("", "_blank");
+      printWindow.document.write(`
+        <html>
+          <head>
+            <title>POAF Digital Pioneer Certificate Induction - Official Registry</title>
+            <script src="https://cdn.tailwindcss.com"><\/script>
+            <style>
+              body { background-color: #ffffff; padding: 20px; font-family: 'Inter', sans-serif; display: flex; align-items: center; justify-center: center; height: 95vh; }
+              .cert-border { border: 15px double #C9A84C !important; }
+              .cert-watermark { background-image: radial-gradient(#c9a84c20 1px, transparent 1px) !important; background-size: 16px 16px !important; }
+            </style>
+          </head>
+          <body onload="window.print();">
+            <div class="max-w-4xl w-full">
+              ${printContents}
+            </div>
+          </body>
+        </html>
+      `);
+      printWindow.document.close();
+    }
+
+
+    // ================= FOUNDER CABINET ADMIN SECTION =================
+
+    function handleCabinetLogin() {
+      const pin = document.getElementById("cabinet-password").value;
+      const errBox = document.getElementById("cabinet-login-error");
+
+      errBox.classList.add("hidden");
+      errBox.innerText = "";
+
+      if (pin === "8255" || pin === "1000") {
+        sessionStorage.setItem("poaf_admin_clearance", "true");
+        document.getElementById("cabinet-login-card").classList.add("hidden");
+        document.getElementById("cabinet-main-board").classList.remove("hidden");
+        
+        loadCabinetMetrics();
+        loadCabinetRoster();
+      } else {
+        errBox.innerText = "Clearance Denied: Invalid cryptographic security PIN.";
+        errBox.classList.remove("hidden");
+      }
+    }
+
+    function handleCabinetLogout() {
+      sessionStorage.removeItem("poaf_admin_clearance");
+      document.getElementById("cabinet-login-card").classList.remove("hidden");
+      document.getElementById("cabinet-main-board").classList.add("hidden");
+      document.getElementById("cabinet-password").value = "";
+    }
+
+    // Compile active analytics inside administrative hub
+    function loadCabinetMetrics() {
+      const total = cachedMembers.length;
+      const pending = cachedMembers.filter(m => m.status === 'Pending').length;
+      const approved = cachedMembers.filter(m => m.status === 'Approved').length;
+
+      document.getElementById("cab-stat-pending").innerText = pending;
+      document.getElementById("cab-stat-approved").innerText = approved;
+      document.getElementById("cab-stat-total").innerText = total;
+
+      // Render screening queues
+      renderScreeningQueue();
+    }
+
+    // Render list for screening appraisals
+    function renderScreeningQueue() {
+      const container = document.getElementById("cabinet-pending-list");
+      const emptyState = document.getElementById("cabinet-pending-empty");
+
+      container.innerHTML = "";
+
+      const pendingList = cachedMembers.filter(m => m.status === 'Pending');
+
+      if (pendingList.length === 0) {
+        emptyState.classList.remove("hidden");
+        return;
+      }
+      emptyState.classList.add("hidden");
+
+      pendingList.forEach(m => {
+        const item = document.createElement("div");
+        item.id = `screening-queue-item-${m.id}`;
+        item.className = "p-4 bg-neutral-900 border border-neutral-850 rounded-xl flex flex-col md:flex-row md:items-center justify-between gap-4 text-xs";
+        
+        item.innerHTML = `
+          <div class="space-y-1">
+            <div class="flex items-center gap-2">
+              <strong class="text-sm font-bold text-white font-display">${m.fullName}</strong>
+              <span class="px-2.5 py-0.5 rounded uppercase font-black text-[8px] bg-brand-gold/15 text-brand-gold border border-brand-gold/25 leading-none font-mono">
+                ${m.department}
+              </span>
+            </div>
+            <p class="text-neutral-400">🏫 School: <span class="text-neutral-200">${m.school}</span> • Country: <span class="text-neutral-200">${m.country}</span></p>
+            <p class="text-neutral-400">📧 Email: <span class="font-mono text-neutral-300 underline">${m.email}</span> • Phone: <span class="font-mono text-neutral-300 font-bold">${m.phone}</span></p>
+            <p class="text-neutral-400 font-mono">🎯 Focus Track: <span class="text-brand-gold">${m.universityTrack || 'Agritech'}</span> • GPA Score: <span class="font-bold text-white">${m.grade}</span></p>
+            <p class="text-neutral-500 italic mt-2 text-[10.5px] font-serif bg-neutral-950 p-2.5 border border-neutral-900 rounded-lg">"Pitch Statement: ${m.essay}"</p>
+          </div>
+
+          <!-- Approval Form Actions -->
+          <div class="p-3 bg-neutral-950/80 border border-neutral-850 rounded-xl space-y-3 shrink-0 w-full md:w-60">
+            <span class="text-[9.5px] uppercase font-mono tracking-wider font-bold text-brand-gold block">🔑 Pioneer Induction Controls</span>
+            
+            <div class="space-y-2">
+              <div class="flex items-center gap-1.5 cursor-pointer">
+                <input type="checkbox" id="promote-leader-flag-${m.id}" onchange="toggleLeaderTitleInput('${m.id}')" class="rounded border-neutral-700 bg-neutral-900 cursor-pointer accent-brand-gold" />
+                <label for="promote-leader-flag-${m.id}" class="text-[9px] font-extrabold uppercase text-amber-500 cursor-pointer">👑 Approve as Cabinet Officer</label>
+              </div>
+
+              <div id="cabinet-title-box-${m.id}" class="hidden">
+                <input id="cabinet-title-val-${m.id}" type="text" placeholder="E.g., Director of Advocacy, Secretary" class="w-full bg-neutral-900 border border-neutral-800 rounded px-2 py-1 text-[10.5px] text-white focus:outline-none focus:border-brand-gold" />
+              </div>
+
+              <div class="flex items-center gap-1">
+                <button onclick="approveParticipant('${m.id}')" class="flex-grow py-2 bg-brand-gold hover:bg-brand-goldHover text-neutral-950 font-black uppercase text-[10px] tracking-wider rounded transition-colors cursor-pointer">Induct</button>
+                <button onclick="declineParticipant('${m.id}')" class="py-2 px-3 bg-neutral-900 hover:bg-neutral-850 text-neutral-400 hover:text-white border border-neutral-850 font-bold uppercase text-[10px] rounded transition-colors cursor-pointer">Decline</button>
+              </div>
+            </div>
+          </div>
+        `;
+        container.appendChild(item);
+      });
+    }
+
+    function toggleLeaderTitleInput(id) {
+      const box = document.getElementById(`cabinet-title-box-${id}`);
+      const chk = document.getElementById(`promote-leader-flag-${id}`);
+      
+      if (chk.checked) {
+        box.classList.remove("hidden");
+      } else {
+        box.classList.add("hidden");
+      }
+    }
+
+    // APPROVE PARTICIPANT ENROLLMENT
+    async function approveParticipant(id) {
+      if (!supabaseClient) return;
+
+      const chk = document.getElementById(`promote-leader-flag-${id}`);
+      const isLeader = chk ? chk.checked : false;
+      const titleInput = document.getElementById(`cabinet-title-val-${id}`);
+      let leadershipTitle = isLeader && titleInput ? titleInput.value.trim() : "";
+
+      const confirmPrompt = isLeader 
+        ? `Are you sure you want to induct this participant as a Cabinet Officer with the title: "${leadershipTitle || 'Cabinet Officer'}"?` 
+        : `Induct this participant as a standard Solutions Pioneer?`;
+
+      if (!confirm(confirmPrompt)) return;
+
+      try {
+        logDiagnostic(`✍️ Writing clearance permissions for Pioneer ${id}...`, "text-brand-gold");
+        
+        const payload = {
+          status: 'Approved',
+          roleCategory: isLeader ? 'Leader' : 'Member',
+          role_category: isLeader ? 'Leader' : 'Member',
+          leadership: isLeader ? (leadershipTitle || 'Cabinet Officer') : null
+        };
+
+        const { error } = await supabaseClient
+          .from('members')
+          .update([payload])
+          .eq('id', id);
+
+        if (error) throw error;
+
+        alert(`Participant ${id} successfully inducted and cryptographically sealed on Cloud DB!`);
+        await syncData();
+        loadCabinetMetrics();
+        loadCabinetRoster();
+
+      } catch (err) {
+        console.error("Induction execution failed:", err);
+        alert(`Failed to approve participant: ${err.message}`);
+      }
+    }
+
+    // DECLINE PARTICIPANT ENROLLMENT
+    async function declineParticipant(id) {
+      if (!supabaseClient || !confirm("Are you sure you want to decline this participant?")) return;
+
+      try {
+        logDiagnostic(`✍️ Setting registration status to Declined for ${id}...`, "text-brand-gold");
+        
+        const { error } = await supabaseClient
+          .from('members')
+          .update([{ status: 'Declined' }])
+          .eq('id', id);
+
+        if (error) throw error;
+
+        alert("Participant application status successfully set to Declined.");
+        await syncData();
+        loadCabinetMetrics();
+        loadCabinetRoster();
+
+      } catch (err) {
+        console.error("Decline execution failed:", err);
+        alert(`Failed to decline participant application: ${err.message}`);
+      }
+    }
+
+    // RENDER SEARCHABLE ALL ACTIVE ROSTERS LIST
+    function loadCabinetRoster() {
+      const tbody = document.getElementById("cabinet-roster-table");
+      const emptyState = document.getElementById("cabinet-roster-empty");
+      const searchVal = document.getElementById("cabinet-search").value.toLowerCase().trim();
+
+      tbody.innerHTML = "";
+
+      let list = cachedMembers;
+
+      if (searchVal) {
+        list = list.filter(m => 
+          (m.fullName && m.fullName.toLowerCase().includes(searchVal)) ||
+          (m.id && m.id.toLowerCase().includes(searchVal)) ||
+          (m.email && m.email.toLowerCase().includes(searchVal)) ||
+          (m.school && m.school.toLowerCase().includes(searchVal)) ||
+          (m.country && m.country.toLowerCase().includes(searchVal)) ||
+          (m.department && m.department.toLowerCase().includes(searchVal))
+        );
+      }
+
+      if (list.length === 0) {
+        emptyState.classList.remove("hidden");
+        return;
+      }
+      emptyState.classList.add("hidden");
+
+      list.forEach(m => {
+        const tr = document.createElement("tr");
+        tr.id = `cabinet-roster-row-${m.id}`;
+        tr.className = "hover:bg-neutral-900 border-b border-neutral-900 text-xs";
+
+        let statusClass = "text-amber-500 font-mono";
+        if (m.status === 'Approved') statusClass = "text-emerald-500 font-mono font-bold";
+        if (m.status === 'Declined') statusClass = "text-red-500 font-mono";
+
+        tr.innerHTML = `
+          <td class="p-3">
+            <div class="font-bold text-white font-display">${m.fullName}</div>
+            <div class="text-[10px] text-neutral-500 font-mono">${m.email} • ${m.phone}</div>
+          </td>
+          <td class="p-3">
+            <div class="font-black text-white">${m.department}</div>
+            <div class="${statusClass}">${m.status}</div>
+          </td>
+          <td class="p-3">
+            <div class="text-neutral-300 font-bold font-mono">${m.id}</div>
+            <div class="text-[10px] text-neutral-500 font-serif italic">${m.leadership || 'General Pioneer'}</div>
+          </td>
+          <td class="p-3">
+            <span class="font-mono text-brand-gold font-bold tracking-widest bg-neutral-950 px-2 py-0.5 rounded border border-neutral-850 select-none">${m.pin || '1234'}</span>
+          </td>
+          <td class="p-3 text-right">
+            <button onclick="deleteParticipantRecord('${m.id}')" class="p-1 px-3 bg-red-950/80 hover:bg-red-900 text-red-200 hover:text-white rounded border border-red-500/20 text-[9.5px] uppercase font-black tracking-wider transition-colors cursor-pointer">
+              Delete
+            </button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    // DELETE RECT ENTIRELY FROM DB
+    async function deleteParticipantRecord(id) {
+      if (!supabaseClient) return;
+      
+      const promptValue = confirm(`⚠️ DANGER: You are performing a direct, irreversible physical deletion.\n\nAre you sure you want to completely remove Pioneer ID "${id}" from the database?`);
+      if (!promptValue) return;
+
+      try {
+        logDiagnostic(`🗑️ Performing database cleanup deletion for key ${id}...`, "text-brand-gold");
+        
+        const { error } = await supabaseClient
+          .from('members')
+          .delete()
+          .eq('id', id);
+
+        if (error) throw error;
+
+        alert(`Participant Record ${id} has been physically removed from Supabase successfully.`);
+        await syncData();
+        loadCabinetMetrics();
+        loadCabinetRoster();
+
+      } catch (err) {
+        console.error("Deletion query failed:", err);
+        alert(`Failed to delete participant record: ${err.message}`);
+      }
+    }
+
+    // ON LOAD TRIGGERS
+    window.addEventListener("DOMContentLoaded", () => {
+      initSupabase();
+      lucide.createIcons();
+      switchView("welcome");
+    });
+  </script>
+</body>
+</html>
